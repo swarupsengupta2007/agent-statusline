@@ -1,0 +1,4 @@
+[gpt-5.6-terra · high] │ x │ ○ idle
+Context ░░░░░░░░░░ 0% (50/272k) │ Time 2h 1m │ Turns 1 │ Σ ~$0.0001
+Usage · est week ~$0.0001 · month ~$0.0001
+[exit 0]

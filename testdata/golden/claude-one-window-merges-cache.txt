@@ -1,0 +1,4 @@
+[Claude] │ home
+Context ░░░░░░░░░░ 0%
+Quota 5h █████████▌ 95% rem · resets 1m │ Weekly █████░░░░░ 50% rem · resets 2d9h
+[exit 0]

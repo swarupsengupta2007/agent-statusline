@@ -1,0 +1,39 @@
+{
+ "auth": "api_key_or_gateway",
+ "billing": "subscription",
+ "home": "{{ROOT}}/home/.claude",
+ "modelCostUsd": {
+  "anthropic.claude-sonnet-5-20270101": 0.0285,
+  "claude-haiku-4-5": 0.11,
+  "claude-mystery-9": 0.0015,
+  "claude-opus-5-5": 0.030125
+ },
+ "monthlyCostUsd": 0.058625,
+ "monthlyTokens": 28000,
+ "monthlyTurns": 2,
+ "scanned": {
+  "duplicatesSkipped": 1,
+  "entries": 4,
+  "files": 1,
+  "rescanned": 1
+ },
+ "source": "local_transcripts_api_price_estimate",
+ "unknownModels": [
+  "claude-mystery-9"
+ ],
+ "utilizationAgeS": null,
+ "utilizationSource": "none",
+ "weeklyCostUsd": 0.058625,
+ "weeklyTokens": 28000,
+ "weeklyTurns": 2,
+ "weeklyUtilizationPct": null,
+ "window": {
+  "monthEnd": 1796063400,
+  "monthStart": 1793471400,
+  "weekAnchorSource": "none",
+  "weekEnd": 1794162600,
+  "weekSource": "calendar_week",
+  "weekStart": 1793557800
+ }
+}
+[exit 0]

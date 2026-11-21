@@ -1,0 +1,4 @@
+[1m[36m[Gemini 3.1 Pro][0m [35mhigh[0m[2m │ [0m[33malpha[0m [35m(main*)[0m[2m │ [0m[36m● thinking[0m
+[2mContext[0m [32m█[0m[2m░░░░░░░░░[0m [32m10% (100k/1.0M)[0m[2m │ [0m[2mCost[0m [35m~$0.164 · weekly $0.182 · monthly $0.182[0m[2m │ [0m[2mTasks[0m [36m2[0m[2m │ [0m[2mArtifacts[0m [35m1[0m[2m │ [0m[2mFast[0m[2m │ [0m[1m[34m[INSERT][0m
+[2mQuota[0m [2m5h[0m [32m█████[0m[2m░░░░░[0m [32m50% rem[0m[2m · resets 2h30m[0m[2m │ [0m[2mWeekly[0m [31m█[0m[2m░░░░░░░░░[0m [31m12% rem[0m[2m · resets 2d12h[0m
+[exit 0]

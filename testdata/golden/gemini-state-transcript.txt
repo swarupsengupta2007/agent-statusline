@@ -1,0 +1,4 @@
+[claude-x] low │ fix the flaky test │ ● idle
+Context ░░░░░░░░░░ 0% (1.0k/1.0M) │ Cost ~$0.003 · weekly $0.031 · monthly $0.031 │ Time 1h30m
+Quota n/a
+[exit 0]

@@ -1,0 +1,3 @@
+[Grok 5-fast] high │ grok proj │ A very long generated title t… │ ● live        
+Context ████░░░░░░ 35% (175k/500k) │ Cost $9.15 · Σ 7.0k │ Time 1h 2m │ Turns 1…
+[exit 0]

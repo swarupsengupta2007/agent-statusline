@@ -1,0 +1,4 @@
+[1m[36m[plain-model-name][0m[2m │ [0m[33mstr[0m[2m │ [0m[32m● idle[0m
+[2mContext[0m [31m██████████[0m [31m95% (0/1.0M)[0m[2m │ [0m[2mCost[0m [35mweekly $0.031 · monthly $0.031[0m
+[2mQuota[0m [2m5h[0m [33m██[0m[2m░░░░░░[0m [33m20% rem[0m[2m │ [0m[2mWeekly[0m [32m████[0m[2m░░░░[0m [32m50% rem[0m[2m · resets 1m[0m
+[exit 0]

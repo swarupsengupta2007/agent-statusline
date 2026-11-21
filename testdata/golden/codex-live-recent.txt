@@ -1,0 +1,4 @@
+[gpt-5.6-terra · high] │ proj │ Refactor the parser so that it st… │ ● live
+Context █████████░ 85% (220k/258k) │ Time 2h 1m │ Turns 2 │ Σ 732k · ~$0.643 │ ⚠ context high
+Usage 5h ███░░░░░ 42% · resets 1h · week ███████░ 91% · resets 3d 2h · plus · est week ~$0.643 · month ~$0.643
+[exit 0]

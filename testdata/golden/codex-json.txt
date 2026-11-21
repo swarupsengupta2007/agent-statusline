@@ -1,0 +1,47 @@
+{
+ "contextUsed": 220000,
+ "contextWindow": 258400,
+ "costNote": "api_estimate",
+ "cwd": "{{ROOT}}/home/src/proj",
+ "lastUsage": {
+  "cached_input_tokens": 150000,
+  "input_tokens": 200000,
+  "output_tokens": 20000,
+  "reasoning_output_tokens": 0,
+  "total_tokens": 220000
+ },
+ "live": false,
+ "model": "gpt-5.6-terra",
+ "monthlyCostUsd": 0.6425,
+ "monthlyTokens": 344000,
+ "openedAt": 1793786300,
+ "planType": "plus",
+ "primaryLimit": {
+  "resetsAt": 1793797200,
+  "usedPercent": 42.5,
+  "windowMinutes": 300
+ },
+ "reasoningEffort": "high",
+ "rolloutPath": "{{ROOT}}/home/.codex/sessions/2026/11/04/rollout-2026-11-04T10-00-00-019f3731-a05f-7473-828e-aeceb09e9fd3.jsonl",
+ "secondaryLimit": {
+  "resetsAt": 1794060000,
+  "usedPercent": 91,
+  "windowMinutes": 10080
+ },
+ "sessionCostUsd": 0.6425,
+ "sessionId": "019f3731-a05f-7473-828e-aeceb09e9fd3",
+ "sessionTokens": 732000,
+ "title": "Refactor the\nparser so that it stops allocating",
+ "totalUsage": {
+  "cached_input_tokens": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "reasoning_output_tokens": 0,
+  "total_tokens": 732000
+ },
+ "turns": 2,
+ "updatedAt": 1793793540,
+ "weeklyCostUsd": 0.6425,
+ "weeklyTokens": 344000
+}
+[exit 0]

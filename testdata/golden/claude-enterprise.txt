@@ -1,0 +1,3 @@
+[Claude] Enterprise │ PR #8 ✗ │ An AI title │ plan
+Context ░░░░░░░░░░ 0% │ Cost $0.004 · ~$0.06 wk · ~$0.06 mo
+[exit 0]

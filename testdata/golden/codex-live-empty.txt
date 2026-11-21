@@ -1,0 +1,4 @@
+[gpt-5.6-sol · medium] │ other │ ● live
+Context ░░░░░░░░░░ 0% (0/380k) │ Time 15m
+Usage · est week ~$0.643 · month ~$0.643
+[exit 0]

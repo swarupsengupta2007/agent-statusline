@@ -1,0 +1,4 @@
+[gpt-5.6-terra · high] │ other │ Old thread │ ○ idle
+Context ░░░░░░░░░░ 3% (9.0k/272k) │ Time 2h 1m │ Turns 1 │ Σ ~$0.022
+Usage · est week ~$0.643 · month ~$0.643
+[exit 0]

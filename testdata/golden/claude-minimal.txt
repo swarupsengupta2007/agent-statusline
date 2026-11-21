@@ -1,0 +1,3 @@
+[claude-x] │ /
+Context ██████████ 200% (2M/1M)
+[exit 0]

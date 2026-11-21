@@ -1,0 +1,3 @@
+[36m[1mGPT 5.6[0m  [90m(Extra High)[0m  [33mmax[0m  [32mautorun[0m  [34mNORMAL[0m  [90mwt:wt1[0m  [90mproj[0m  [35mgit feat/x[0m
+[90mctx[0m [33m██████[0m[90m░░░░░░[0m [33m55%[0m  [90mcost[0m [35m$0.028[0m  [90mcursor[0m [33m75%[0m  [1mother[0m [31m10%[0m  [90m3d2h[0m
+[exit 0]

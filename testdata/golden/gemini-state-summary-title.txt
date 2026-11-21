@@ -1,0 +1,4 @@
+[AGY] │ Title from the summaries table │ ● unknown_state
+Context ░░░░░░░░░░ 0% (0/1.0M) │ Cost weekly $0.031 · monthly $0.031
+Quota Weird-bucket ████░░░░░░ 40% rem
+[exit 0]

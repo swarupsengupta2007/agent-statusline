@@ -1,0 +1,4 @@
+[AGY gemini-3.1-pro] │ alpha │ A summary title │ ○ idle 30s
+Steps 99 │ Cost weekly $0.031 · monthly $0.031
+Quota cached line
+[exit 0]

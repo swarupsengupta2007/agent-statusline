@@ -1,0 +1,3 @@
+[Claude] │ proj (2f2d4d7)
+Context ░░░░░░░░░░ 0%
+[exit 0]

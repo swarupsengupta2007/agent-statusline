@@ -1,0 +1,3 @@
+[H[2J[5;1H[2K[AGY gemini-3.1-pro] │ alpha │ Framing Please refactor the …[0m
+Steps 3 │ Cost weekly $0.031 · monthly $0.031
+Quota n/a[exit 124]

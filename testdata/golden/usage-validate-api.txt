@@ -1,0 +1,25 @@
+profile          {{ROOT}}/home/.claude
+auth             api_key_or_gateway
+
+weekly window
+  bounds         2026-11-02 00:00 IST  →  2026-11-09 00:00 IST
+  anchor         calendar_week (from none)
+  API says       n/a — no quota window on this auth mode
+  local est      ~$0.06  28.0k tok  2 turns
+
+calendar month
+  bounds         2026-11-01 00:00 IST  →  2026-12-01 00:00 IST
+  local est      ~$0.06  28.0k tok  2 turns
+
+all-time by model (retained transcripts only)
+  claude-haiku-4-5         ~$0.11
+  claude-opus-5-5          ~$0.03
+  anthropic.claude-sonnet-5-20270101 ~$0.03
+  claude-mystery-9         ~$0.002
+
+scanned          1 transcripts (1 re-read), 4 usage blocks, 1 duplicates skipped
+unknown models   claude-mystery-9 (priced at the 3.00/15.00 default)
+
+This auth mode IS billed per token, so these track a real bill — but they are still price-table estimates, not an invoice.
+They only cover transcripts still on disk; Claude Code prunes projects/ after cleanupPeriodDays (30 by default).
+[exit 0]

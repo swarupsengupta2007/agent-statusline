@@ -1,0 +1,16 @@
+{
+ "session": {
+  "conversationId": "conv-new",
+  "hasPresenceLock": false,
+  "idleSeconds": 30,
+  "lastModified": 1793793570,
+  "live": false,
+  "model": "gemini-3.1-pro",
+  "startTimeEpoch": null,
+  "steps": 3,
+  "title": "Framing Please refactor the parser module",
+  "transcriptPath": null,
+  "workspace": "/work/alpha"
+ }
+}
+[exit 0]

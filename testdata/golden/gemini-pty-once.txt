@@ -1,0 +1,4 @@
+[1m[36m[AGY gemini-3.1-pro][0m[2m │ [0m[33malpha[0m[2m │ [0m[2mFraming …[0m
+[2mSteps[0m [35m3[0m[2m │ [0m[2mCost[0m [35mweekly $0.031 · monthly …[0m
+[2mQuota[0m [2mn/a[0m
+[exit 0]

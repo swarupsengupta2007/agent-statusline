@@ -1,0 +1,4 @@
+[AGY gemini-3.8-flash] │ beta │ Framing A different conversation abou… │ ○ idle 1d
+Steps 2 │ Cost ~$0.018 · weekly $0.031 · monthly $0.031
+Quota n/a
+[exit 0]

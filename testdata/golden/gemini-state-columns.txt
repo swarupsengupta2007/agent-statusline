@@ -1,0 +1,4 @@
+[Gemini 3.1 Pro] high │ alpha (main*) │ ● thinking
+Context █░░░░░░░░░ 10% (100k/1.0M) │ Cost ~$0.164 · weekly $0.182 · monthly $0.182 │ Tasks 2 │ Artifacts 1 │ Fast │ [INSERT]
+Quota 5h █████░░░░░ 50% rem · resets 2h30m │ Weekly █░░░░░░░░░ 12% rem · resets 2d12h
+[exit 0]

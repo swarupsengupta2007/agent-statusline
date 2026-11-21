@@ -1,0 +1,4 @@
+[AGY gemini-3.1-pro] │ alpha │ plain prompt without the wrapper │ ○ idle 30s
+Steps 3 │ Cost weekly $0.031 · monthly $0.031 │ Time 2h1m
+Quota n/a
+[exit 0]

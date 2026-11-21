@@ -1,0 +1,2 @@
+○ idle │ Refactor the parser so that it stops … │ Time 2h 1m │ Turns 2 │ Σ 732k · ~$0.643 │ est week ~$0.643 · month ~$0.643
+[exit 0]

@@ -1,0 +1,4 @@
+[Opus 5.5] high · fast │ proj (main*) │ PR #42 ✓ │ wt:wt-a │ An AI title │ @reviewer │ plan │ Explanatory
+Context ████▎░░░░░ 42% (84k/200k) │ Cost $12 · ~$0.06 wk · ~$0.06 mo │ Time 1h30m │ +120 −7 │ Cache warm 5m │ [NORMAL]
+Quota 5h █▉░░░░░░░░ 18% rem · resets 1h30m │ Weekly ██████▊░░░ 67% rem · resets 2d9h
+[exit 0]

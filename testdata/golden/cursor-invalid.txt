@@ -1,0 +1,3 @@
+[36m[1munknown[0m
+ctx [90m0%[0m
+[exit 0]

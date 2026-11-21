@@ -1,0 +1,8 @@
+[AGY] │ ● idle
+Context ░░░░░░░░░░ 0% (0/1.0M)
+Quota 5h █████░░░░░ 50% rem
+[exit 0]
+[AGY] │ ● idle
+Context ░░░░░░░░░░ 0% (0/1.0M)
+Quota 5h █████░░░░░ 50% rem
+[exit 0]

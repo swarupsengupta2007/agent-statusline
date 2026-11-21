@@ -1,0 +1,37 @@
+{
+ "billing": "subscription",
+ "cwd": "{{ROOT}}/home/src/proj",
+ "home": "{{ROOT}}/home/.claude",
+ "now": 1793793600,
+ "period": {
+  "monthlyCostUsd": 0.058625,
+  "weekSource": "api_reset",
+  "weeklyCostUsd": 0.058625
+ },
+ "rateLimits": {
+  "five_hour": {
+   "resets_at": 1793799000,
+   "used_percentage": 81.5
+  },
+  "seven_day": {
+   "resets_at": 1794000000,
+   "used_percentage": 33
+  }
+ },
+ "rateLimitsSource": "payload",
+ "transcript": {
+  "aiTitle": "An AI title",
+  "customTitle": "",
+  "firstPrompt": "fix the build please and make it fast please and then some more words here",
+  "permissionMode": "plan"
+ },
+ "vcs": {
+  "ahead": 0,
+  "behind": 0,
+  "branch": "main",
+  "dirty": true,
+  "kind": "git",
+  "oid": "228ca99"
+ }
+}
+[exit 0]

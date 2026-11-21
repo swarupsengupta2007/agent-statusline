@@ -1,0 +1,4 @@
+[36m[gpt-5.6-terra · high][0m │ [33mproj[0m │ [2mRefactor the parser so that it st…[0m │ [2m○ idle[0m
+[2mContext[0m [33m█████████[0m[2m░[0m [33m85% (220k/258k)[0m │ [2mTime[0m [2m2h 1m[0m │ [2mTurns[0m [2m2[0m │ [2mΣ[0m [35m732k · ~$0.643[0m │ [33m⚠ context high[0m
+[2mUsage[0m [2m5h[0m [32m███[0m[2m░░░░░[0m [32m42%[0m[2m · resets 1h[0m[2m · [0m[2mweek[0m [31m███████[0m[2m░[0m [31m91%[0m[2m · resets 3d 2h[0m[2m · plus[0m[2m · est [0m[35mweek ~$0.643 · month ~$0.643[0m
+[exit 0]

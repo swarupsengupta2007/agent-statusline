@@ -1,0 +1,35 @@
+{
+ "creditUsage": null,
+ "sessions": [
+  {
+   "context": {
+    "percent": 35,
+    "total": 500000,
+    "used": 175000
+   },
+   "cwd": "/work/grok proj",
+   "durationSeconds": 3725,
+   "live": true,
+   "model": "grok-5-fast",
+   "reasoningEffort": "high",
+   "sessionId": "sess-live",
+   "spend": {
+    "cachedReadTokens": 0,
+    "costPartial": false,
+    "costUsd": 9.15,
+    "costUsdTicks": 91500000000,
+    "inputTokens": 6000,
+    "modelCalls": 2,
+    "outputTokens": 1000,
+    "reasoningTokens": 0,
+    "totalTokens": 7000,
+    "turnsWithCost": 2,
+    "turnsWithUsage": 2
+   },
+   "title": "A very long generated title that needs clipping",
+   "toolCallCount": 40,
+   "turns": 12
+  }
+ ]
+}
+[exit 0]

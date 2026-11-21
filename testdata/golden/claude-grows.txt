@@ -1,0 +1,6 @@
+[Claude] │ An AI title │ plan
+Context ░░░░░░░░░░ 0% │ Cost ~$0.06 wk · ~$0.06 mo
+[exit 0]
+[Claude] │ Custom title wins │ bypass
+Context ░░░░░░░░░░ 0% │ Cost ~$5.81 wk · ~$5.81 mo
+[exit 0]

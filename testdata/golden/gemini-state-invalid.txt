@@ -1,0 +1,4 @@
+[AGY] │ ● idle
+Context ░░░░░░░░░░ 0% (0/1.0M) │ Cost weekly $0.031 · monthly $0.031
+Quota n/a
+[exit 0]
