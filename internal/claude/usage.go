@@ -13,7 +13,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/swarupsengupta2007/configs/platform/statusline/internal/hud"
@@ -691,10 +690,7 @@ func collectUsage(home string, refresh bool, ttl float64) totals {
 		if err != nil {
 			continue
 		}
-		var ino uint64
-		if st, ok := fi.Sys().(*syscall.Stat_t); ok {
-			ino = st.Ino
-		}
+		ino := fileIno(fi)
 		prev := cache.Files[p]
 		prevOK := prev != nil && prev.Ino == ino && prev.Offset <= fi.Size()
 		if prevOK && prev.Offset == fi.Size() {

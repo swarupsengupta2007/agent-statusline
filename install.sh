@@ -7,7 +7,10 @@
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BIN="$SRC/bin/agent-statusline"
+# Windows (Git Bash / MSYS) needs the .exe on disk; a bare `agent-statusline`
+# still resolves to it there, so harness configs and smoke tests stay as they are.
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) EXE=.exe ;; *) EXE= ;; esac
+BIN="$SRC/bin/agent-statusline$EXE"
 DEST_DIR="$HOME/.local/bin"
 
 usage() {
@@ -51,7 +54,7 @@ if ! "$BIN" -grok --version >/dev/null 2>&1; then
   exit 1
 fi
 
-DEST="$DEST_DIR/agent-statusline"
+DEST="$DEST_DIR/agent-statusline$EXE"
 mkdir -p "$DEST_DIR"
 if cmp -s "$BIN" "$DEST"; then
   echo "skip  $DEST (already current)"

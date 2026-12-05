@@ -20,10 +20,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
-
-	"golang.org/x/sys/unix"
 
 	"github.com/swarupsengupta2007/configs/platform/statusline/internal/hud"
 )
@@ -157,7 +154,7 @@ func tryLock(path string) bool {
 	if err != nil {
 		return false
 	}
-	return unix.Flock(int(f.Fd()), unix.LOCK_EX|unix.LOCK_NB) == nil
+	return lockFile(f)
 }
 
 func writePrivate(path string, v any) {
@@ -258,15 +255,6 @@ func eventCents(ev map[string]any) float64 {
 	return 0
 }
 
-// birthTime is a file's creation time in epoch seconds, or 0.
-func birthTime(path string) int64 {
-	var st unix.Statx_t
-	if unix.Statx(unix.AT_FDCWD, path, 0, unix.STATX_BTIME, &st) != nil || st.Mask&unix.STATX_BTIME == 0 {
-		return 0
-	}
-	return st.Btime.Sec
-}
-
 // refreshSessionCost sums this session's charged cents from the usage events
 // since the transcript was created, cached per session (newest 30 kept).
 func refreshSessionCost(p paths, sid, transcript string) {
@@ -343,7 +331,7 @@ func spawnRefresh(args ...string) {
 		return
 	}
 	cmd := exec.Command(self, append([]string{"-cursor"}, args...)...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	detach(cmd)
 	if cmd.Start() == nil {
 		_ = cmd.Process.Release()
 	}

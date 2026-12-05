@@ -26,6 +26,15 @@ copied to `~/.local/bin` (`--dest DIR` to change that; `CLAUDE_BIN_DIR` does for
 Claude installer). Building needs Go 1.26+. It uses no cgo, so it runs on any Linux
 of the same architecture.
 
+It also builds for Windows: under Git Bash the installer writes `agent-statusline.exe`,
+and the harness configs keep calling plain `agent-statusline`, which resolves to it.
+Cross-build from Linux with `GOOS=windows CGO_ENABLED=0 go build -o bin/agent-statusline.exe .`.
+Windows has no `poll()` for pipes, so `StdinReady` peeks the pipe (`PeekNamedPipe`)
+instead: Claude Code's payload is read as soon as the pipe closes, and a silent pipe
+still falls back to an empty render after 2 s. The `/proc` readers (live-session
+detection) find nothing there and degrade the way they do with no session running.
+macOS does not build yet (`TCGETS`, `statx` are Linux-only).
+
 A host with no Go uses a `bin/agent-statusline` that is already there: build on
 another machine, then ship `platform/statusline/` along with the harness package.
 Hosts that get a tarball of `platform/<harness>` need this directory in it.
@@ -36,6 +45,7 @@ Hosts that get a tarball of `platform/<harness>` need this directory in it.
 |------|----------|
 | `main.go` | Picks the harness from the flag |
 | `internal/hud/` | ANSI clipping, JSON helpers, terminal, atomic writes, `/proc`, sqlite |
+| `*_unix.go` / `*_windows.go` | The OS calls: terminal mode and size, stdin readiness, pid liveness, file locks, birth time, inode, detached spawn |
 | `internal/<harness>/` | Collection and rendering; formatters deliberately stay per package |
 | `testdata/golden/` | Expected output for each case in `golden_*_test.go` |
 
