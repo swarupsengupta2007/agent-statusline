@@ -58,6 +58,9 @@ func register(cases ...golden) { goldens = append(goldens, cases...) }
 var binPath string
 
 func TestMain(m *testing.M) {
+	if os.Getenv("AGENT_STATUSLINE_TEST_SLEEP") == "1" {
+		select {}
+	}
 	dir, err := os.MkdirTemp("", "agent-statusline-bin")
 	if err != nil {
 		panic(err)
@@ -173,17 +176,19 @@ func (w *world) gitRun(rel string, args ...string) {
 }
 
 // sleeper runs a process with the given basename, for pid and /proc checks.
+// Symlinking the test binary itself avoids copying /usr/bin/sleep, which is a
+// multi-call binary (uutils-coreutils / busybox) on newer distros like Ubuntu
+// 26.04 and rejects an unfamiliar argv[0].
 func (w *world) sleeper(name string) int {
 	w.t.Helper()
-	src, err := exec.LookPath("sleep")
-	must(w.t, err)
-	raw, err := os.ReadFile(src)
+	self, err := os.Executable()
 	must(w.t, err)
 	dir := filepath.Join(w.root, "fakebin")
 	must(w.t, os.MkdirAll(dir, 0o755))
 	p := filepath.Join(dir, name)
-	must(w.t, os.WriteFile(p, raw, 0o755))
-	cmd := exec.Command(p, "300")
+	must(w.t, os.Symlink(self, p))
+	cmd := exec.Command(p)
+	cmd.Env = append(os.Environ(), "AGENT_STATUSLINE_TEST_SLEEP=1")
 	must(w.t, cmd.Start())
 	w.sleepers = append(w.sleepers, cmd)
 	return cmd.Process.Pid
