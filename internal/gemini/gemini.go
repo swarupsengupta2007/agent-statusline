@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/binary"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -38,7 +39,7 @@ var (
 	printableRunRE  = regexp.MustCompile(`[\x20-\x7e]{12,}`)
 	uuidRE          = regexp.MustCompile(`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
 	nonAlnumSpaceRE = regexp.MustCompile(`[^A-Za-z0-9 ]+`)
-	effortSuffixRE  = regexp.MustCompile(`(?i)\s*\((High|Medium|Low)\)`)
+	effortSuffixRE  = regexp.MustCompile(`(?i)\s*\((XHigh|High|Medium|Low|Minimal|Max)\)`)
 	userRequestRE   = regexp.MustCompile(`(?s)<USER_REQUEST>(.*?)</USER_REQUEST>`)
 )
 
@@ -143,14 +144,14 @@ func estimateCost(model string, in, out, cache int64) float64 {
 	m := strings.ToLower(model)
 	var pIn, pOut, pCache float64
 	switch {
-	case strings.Contains(m, "pro"):
+	case strings.Contains(m, "pro") || strings.Contains(m, "neon") || strings.Contains(m, "carbon") || strings.Contains(m, "orchestrator"):
 		pIn, pOut, pCache = 1.25, 5.00, 0.3125
 	case strings.Contains(m, "claude") || strings.Contains(m, "sonnet") || strings.Contains(m, "opus"):
 		pIn, pOut, pCache = 3.00, 15.00, 0.30
 	case strings.Contains(m, "gpt") || strings.Contains(m, "o1") || strings.Contains(m, "o3"):
 		pIn, pOut, pCache = 2.50, 10.00, 1.25
 	default:
-		// Gemini Flash rates: $0.10 input, $0.40 output, $0.025 cache read
+		// Gemini Flash / Hydrogen rates: $0.10 input, $0.40 output, $0.025 cache read
 		pIn, pOut, pCache = 0.10, 0.40, 0.025
 	}
 	return (float64(max(0, in))*pIn + float64(max(0, out))*pOut + float64(max(0, cache))*pCache) / 1_000_000.0
@@ -302,11 +303,8 @@ func estimateFromDB(path string) (est int64, model string, ok bool) {
 	if err != nil {
 		return 0, model, true
 	}
-	for _, b := range blobs {
-		if hit := modelRE.Find(b); hit != nil {
-			model = string(hit)
-			break
-		}
+	if m := extractModelFromGenMetadata(blobs); m != "" {
+		model = m
 	}
 	return max(steps*2000, payloadBytes/4), model, true
 }
@@ -539,6 +537,21 @@ func renderFromState(raw []byte, home string, color bool, width int, now float64
 	return strings.Join(lines, "\n")
 }
 
+// isGeminiModel distinguishes Google/AGY first-party models (including Gemini 4
+// codenames and Orchestrator) from third-party models so the matching quota
+// pool (gemini-* vs 3p-*) is selected.
+func isGeminiModel(model string) bool {
+	m := strings.ToLower(model)
+	return strings.Contains(m, "gemini") ||
+		strings.Contains(m, "flash") ||
+		strings.Contains(m, "pro") ||
+		strings.Contains(m, "orchestrator") ||
+		strings.Contains(m, "neon") ||
+		strings.Contains(m, "carbon") ||
+		strings.Contains(m, "hydrogen") ||
+		strings.Contains(m, "argon")
+}
+
 func renderQuota(raw []byte, quota map[string]any, rawModel string, color bool, width int, now float64) string {
 	if len(quota) == 0 {
 		return ""
@@ -550,8 +563,7 @@ func renderQuota(raw []byte, quota map[string]any, rawModel string, color bool, 
 	_ = json.Unmarshal(raw, &doc)
 	order := hud.KeyOrder(doc.Quota)
 
-	lower := strings.ToLower(rawModel)
-	gem := strings.Contains(lower, "gemini") || strings.Contains(lower, "flash") || strings.Contains(lower, "pro")
+	gem := isGeminiModel(rawModel)
 	pref5h := []string{"3p-5h", "gemini-5h"}
 	prefWeek := []string{"3p-weekly", "gemini-weekly"}
 	if gem {
@@ -717,6 +729,168 @@ type convFacts struct {
 	steps            int64
 }
 
+// pbWalk iterates top-level fields of a protobuf wire-format message and returns
+// true iff the entire slice decoded cleanly with no truncated or invalid tags.
+func pbWalk(b []byte, fn func(fieldNum uint64, wireType byte, val []byte)) bool {
+	if len(b) == 0 {
+		return false
+	}
+	i := 0
+	for i < len(b) {
+		tag, n := binary.Uvarint(b[i:])
+		if n <= 0 {
+			return false
+		}
+		i += n
+		fnum := tag >> 3
+		wtype := byte(tag & 7)
+		if fnum == 0 {
+			return false
+		}
+		switch wtype {
+		case 0:
+			_, vn := binary.Uvarint(b[i:])
+			if vn <= 0 {
+				return false
+			}
+			if fn != nil {
+				fn(fnum, wtype, b[i:i+vn])
+			}
+			i += vn
+		case 1:
+			if i+8 > len(b) {
+				return false
+			}
+			if fn != nil {
+				fn(fnum, wtype, b[i:i+8])
+			}
+			i += 8
+		case 2:
+			ln, lnN := binary.Uvarint(b[i:])
+			if lnN <= 0 || ln > uint64(len(b)-(i+lnN)) {
+				return false
+			}
+			i += lnN
+			end := i + int(ln)
+			if fn != nil {
+				fn(fnum, wtype, b[i:end])
+			}
+			i = end
+		case 5:
+			if i+4 > len(b) {
+				return false
+			}
+			if fn != nil {
+				fn(fnum, wtype, b[i:i+4])
+			}
+			i += 4
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func printableModelString(b []byte) (string, bool) {
+	if len(b) == 0 || len(b) > 128 {
+		return "", false
+	}
+	for _, c := range b {
+		if c < 0x20 || c >= 0x7f {
+			return "", false
+		}
+	}
+	s := strings.TrimSpace(string(b))
+	return s, s != ""
+}
+
+// pbModelFromGenMetadata reads the model name out of AGY's gen_metadata
+// protobuf without scanning embedded prompt/subagent text:
+//   - field 3 -> field 28: CLI model slug with effort (e.g. "gemini-4-neon-high")
+//   - field 1 -> field 21: model display name (e.g. "Gemini 4 Neon (High)")
+//   - field 1 -> field 19: canonical model id (e.g. "gemini-4-neon")
+func pbModelFromGenMetadata(blob []byte) (string, bool) {
+	var f1, f3 []byte
+	ok := pbWalk(blob, func(fieldNum uint64, wireType byte, val []byte) {
+		if wireType != 2 {
+			return
+		}
+		switch fieldNum {
+		case 1:
+			f1 = val
+		case 3:
+			f3 = val
+		}
+	})
+	if !ok {
+		return "", false
+	}
+	if len(f3) > 0 {
+		var slug string
+		if pbWalk(f3, func(fieldNum uint64, wireType byte, val []byte) {
+			if fieldNum == 28 && wireType == 2 {
+				if s, valid := printableModelString(val); valid {
+					slug = s
+				}
+			}
+		}) && slug != "" {
+			return slug, true
+		}
+	}
+	if len(f1) > 0 {
+		var displayName, canonicalID string
+		if pbWalk(f1, func(fieldNum uint64, wireType byte, val []byte) {
+			if wireType != 2 {
+				return
+			}
+			switch fieldNum {
+			case 21:
+				if s, valid := printableModelString(val); valid {
+					displayName = s
+				}
+			case 19:
+				if s, valid := printableModelString(val); valid {
+					canonicalID = s
+				}
+			}
+		}) {
+			if displayName != "" {
+				return displayName, true
+			}
+			if canonicalID != "" {
+				return canonicalID, true
+			}
+		}
+	}
+	return "", false
+}
+
+func extractModelFromGenMetadata(blobs [][]byte) string {
+	for _, b := range blobs {
+		if m, ok := pbModelFromGenMetadata(b); ok && m != "" {
+			return m
+		}
+	}
+	// Fallback for non-protobuf blobs or older/synthetic fixtures.
+	for _, b := range blobs {
+		if hits := modelRE.FindAll(b, -1); len(hits) > 0 {
+			best := ""
+			for _, h := range hits {
+				if len(h) > len(best) {
+					best = string(h)
+				}
+			}
+			return best
+		}
+	}
+	return ""
+}
+
+func modelFromSettings(home string) string {
+	cfg := hud.Obj(hud.ReadJSON(filepath.Join(cliHome(home), "settings.json")))
+	return strings.TrimSpace(hud.Str(cfg["model"]))
+}
+
 func conversationFacts(path string) convFacts {
 	var f convFacts
 	db := hud.OpenRO(path, 250)
@@ -725,16 +899,7 @@ func conversationFacts(path string) convFacts {
 	}
 	defer db.Close()
 	blobs, _ := queryBlobs(db, `select "data" from "gen_metadata" order by idx desc limit 4`)
-	for _, b := range blobs {
-		if hits := modelRE.FindAll(b, -1); len(hits) > 0 {
-			for _, h := range hits {
-				if len(h) > len(f.model) {
-					f.model = string(h)
-				}
-			}
-			break
-		}
-	}
+	f.model = extractModelFromGenMetadata(blobs)
 	blobs, _ = queryBlobs(db, `select "data" from "trajectory_metadata_blob" order by rowid limit 1`)
 	for _, b := range blobs {
 		if hits := workspaceRE.FindAllSubmatch(b, -1); len(hits) > 0 {
@@ -835,9 +1000,13 @@ func collectDisk(home, cwd string, now float64) *diskSnap {
 	if steps == 0 {
 		steps = f.steps
 	}
+	model := f.model
+	if model == "" {
+		model = modelFromSettings(home)
+	}
 	_, lockErr := os.Lstat(filepath.Join(cliHome(home), "presence", cid+".lock"))
 	snap := &diskSnap{
-		ConversationID: cid, Model: strPtr(f.model), Workspace: strPtr(f.workspace),
+		ConversationID: cid, Model: strPtr(model), Workspace: strPtr(f.workspace),
 		Title: title, Steps: steps, IdleSeconds: idle, LastModified: chosen.mtime,
 		HasPresenceLock: lockErr == nil,
 		Live:            idle <= liveWindow() && agyRunning(),
@@ -856,11 +1025,20 @@ func renderDiskSnap(snap *diskSnap, home string, color bool, width int, now floa
 		return c("no AGY conversation", hud.Dim, color)
 	}
 	sep := c(" │ ", hud.Dim, color)
-	rawModel := "agy"
+	rawModel := ""
 	if snap.Model != nil {
-		rawModel = *snap.Model
+		rawModel = strings.TrimSpace(*snap.Model)
 	}
-	parts1 := []string{c("[AGY "+cleanModelName(rawModel)+"]", hud.Bold+hud.Cyan, color)}
+	var head string
+	if rawModel == "" || strings.EqualFold(rawModel, "agy") {
+		head = c("[AGY]", hud.Bold+hud.Cyan, color)
+	} else {
+		head = c("[AGY "+cleanModelName(rawModel)+"]", hud.Bold+hud.Cyan, color)
+		if effort := modelEffort(nil, rawModel); effort != "" {
+			head += " " + c(effort, hud.Magenta, color)
+		}
+	}
+	parts1 := []string{head}
 	if snap.Workspace != nil {
 		name := hud.Basename(*snap.Workspace)
 		if name == "" {
@@ -901,7 +1079,7 @@ func renderDiskSnap(snap *diskSnap, home string, color bool, width int, now floa
 	if raw, err := os.ReadFile(filepath.Join(home, "hud", "tui-quota.line")); err == nil {
 		cached = strings.TrimSpace(string(raw))
 	}
-	if cached == "" {
+	if cached == "" || strings.TrimSpace(hud.StripANSI(cached)) == "Quota n/a" {
 		cached = c("Quota", hud.Dim, color) + " " + c("n/a", hud.Dim, color)
 	}
 	lines = append(lines, cached)
@@ -926,14 +1104,23 @@ func adapt(home, rendered string) string {
 		lines = lines[:3]
 	}
 	cachePath := filepath.Join(home, "hud", "tui-quota.line")
-	if len(lines) == 2 {
+	isQuotaNA := func(s string) bool {
+		return strings.TrimSpace(hud.StripANSI(s)) == "Quota n/a"
+	}
+	quotaNA := len(lines) >= 3 && isQuotaNA(lines[2])
+	if len(lines) == 2 || quotaNA {
 		if raw, err := os.ReadFile(cachePath); err == nil {
-			if cached := strings.TrimRight(string(raw), "\n"); cached != "" {
-				lines = append(lines, cached)
+			if cached := strings.TrimRight(string(raw), "\n"); cached != "" && !isQuotaNA(cached) {
+				if len(lines) == 2 {
+					lines = append(lines, cached)
+				} else {
+					lines[2] = cached
+				}
+				quotaNA = false
 			}
 		}
 	}
-	if len(lines) >= 3 && lines[2] != "" {
+	if len(lines) >= 3 && lines[2] != "" && !quotaNA {
 		_ = os.MkdirAll(filepath.Dir(cachePath), 0o777)
 		data := []byte(lines[2] + "\n")
 		_ = os.WriteFile(cachePath, data, 0o666)

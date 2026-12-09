@@ -51,10 +51,15 @@ func Paint(text, code string, on bool) string {
 	return text
 }
 
+// StripANSI removes SGR colour sequences from text.
+func StripANSI(text string) string {
+	return sgrRE.ReplaceAllString(text, "")
+}
+
 // VisibleLen counts code points outside SGR sequences. It is not a display
 // width: wide characters count as one, as they always have in these HUDs.
 func VisibleLen(text string) int {
-	return utf8.RuneCountInString(sgrRE.ReplaceAllString(text, ""))
+	return utf8.RuneCountInString(StripANSI(text))
 }
 
 // ClipANSI truncates to maxVis visible cells, preserving SGR, and appends an
