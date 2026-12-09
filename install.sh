@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# Build agent-statusline in this repo and copy it to ~/.local/bin. Every harness
-# installer calls this, so running it directly is only needed after a code change.
-#
-# A host without Go installs the binary already sitting in bin/: build here, then
-# ship platform/statusline with it (bin/ is gitignored, not excluded from a tarball).
+# Build agent-statusline from this checkout and install it to ~/.local/bin.
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,14 +10,14 @@ BIN="$SRC/bin/agent-statusline$EXE"
 DEST_DIR="$HOME/.local/bin"
 
 usage() {
-  cat <<'EOF'
+  cat <<'USAGE'
 Usage: install.sh [--dest DIR]
 
 Builds bin/agent-statusline when Go is available, then copies it to
 DIR/agent-statusline (default: ~/.local/bin).
 
 Needs Go 1.26+ to build. Without Go, an existing bin/agent-statusline is used.
-EOF
+USAGE
 }
 
 while [[ $# -gt 0 ]]; do
@@ -33,8 +29,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 if command -v go >/dev/null 2>&1; then
-  if (cd "$SRC" && CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$BIN" .); then
-    echo "ok    built $BIN"
+  VER="$(git -C "$SRC" describe --tags --always --dirty 2>/dev/null || echo dev)"
+  if (cd "$SRC" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$VER" -o "$BIN" .); then
+    echo "ok    built $BIN ($VER)"
   elif [[ -x "$BIN" ]]; then
     echo "warn  go build failed; installing the existing $BIN, which may be stale" >&2
   else
@@ -44,12 +41,11 @@ if command -v go >/dev/null 2>&1; then
 elif [[ -x "$BIN" ]]; then
   echo "note  no go on PATH; using the prebuilt $BIN"
 else
-  echo "error: no go on PATH and no prebuilt $BIN (build on another host and ship it)" >&2
+  echo "error: no go on PATH and no prebuilt $BIN" >&2
   exit 1
 fi
 
-# A copied bin/ can be for the wrong architecture.
-if ! "$BIN" -grok --version >/dev/null 2>&1; then
+if ! "$BIN" --version >/dev/null 2>&1; then
   echo "error: $BIN does not run on this host" >&2
   exit 1
 fi

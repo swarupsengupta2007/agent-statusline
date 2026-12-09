@@ -1,4 +1,4 @@
-module github.com/swarupsengupta2007/configs/platform/statusline
+module github.com/swarupsengupta2007/agent-statusline
 
 go 1.26.0
 

@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/swarupsengupta2007/configs/platform/statusline/internal/hud"
+	"github.com/swarupsengupta2007/agent-statusline/internal/hud"
 )
 
 // agyConversation creates a conversation DB of the shape the AGY CLI writes.

@@ -1,18 +1,32 @@
-// agent-statusline renders the status line of every AI coding harness this repo
-// manages. One static binary; a flag picks the harness.
+// agent-statusline renders the status line for Claude Code, Codex CLI,
+// Cursor CLI, Antigravity (AGY), and Grok Build. One static binary; a flag
+// picks the harness.
 package main
 
 import (
 	"fmt"
 	"os"
+	"runtime/debug"
 	"strings"
 
-	"github.com/swarupsengupta2007/configs/platform/statusline/internal/claude"
-	"github.com/swarupsengupta2007/configs/platform/statusline/internal/codex"
-	"github.com/swarupsengupta2007/configs/platform/statusline/internal/cursor"
-	"github.com/swarupsengupta2007/configs/platform/statusline/internal/gemini"
-	"github.com/swarupsengupta2007/configs/platform/statusline/internal/grok"
+	"github.com/swarupsengupta2007/agent-statusline/internal/claude"
+	"github.com/swarupsengupta2007/agent-statusline/internal/codex"
+	"github.com/swarupsengupta2007/agent-statusline/internal/cursor"
+	"github.com/swarupsengupta2007/agent-statusline/internal/gemini"
+	"github.com/swarupsengupta2007/agent-statusline/internal/grok"
 )
+
+var version = "dev"
+
+func buildVersion() string {
+	if version != "" && version != "dev" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return version
+}
 
 var harnesses = map[string]func([]string) int{
 	"claude":       claude.Statusline,
@@ -33,10 +47,17 @@ Harness (exactly one):
   -gemini        AGY status line (-tui for its status row, or standalone from disk)
   -grok          Grok status line (-tui for its status row, or standalone)
 
+Other:
+  -version       Print binary version and exit
+
 Run with a harness and -h for its options.
 `
 
 func main() {
+	if len(os.Args) == 2 && (os.Args[1] == "-version" || os.Args[1] == "--version") {
+		fmt.Printf("agent-statusline %s\n", buildVersion())
+		return
+	}
 	var picked []string
 	rest := make([]string, 0, len(os.Args))
 	for _, arg := range os.Args[1:] {

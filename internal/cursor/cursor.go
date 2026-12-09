@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/swarupsengupta2007/configs/platform/statusline/internal/hud"
+	"github.com/swarupsengupta2007/agent-statusline/internal/hud"
 )
 
 const (
