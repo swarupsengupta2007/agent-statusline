@@ -5,16 +5,16 @@ weekly window
   bounds         2026-11-02 00:00 IST  →  2026-11-09 00:00 IST
   anchor         calendar_week (from none)
   API says       n/a — no quota window on this auth mode
-  local est      ~$0.06  28.0k tok  2 turns
+  local est      ~$0.04  28.0k tok  2 turns
 
 calendar month
   bounds         2026-11-01 00:00 IST  →  2026-12-01 00:00 IST
-  local est      ~$0.06  28.0k tok  2 turns
+  local est      ~$0.04  28.0k tok  2 turns
 
 all-time by model (retained transcripts only)
   claude-haiku-4-5         ~$0.11
-  claude-opus-5-5          ~$0.03
-  anthropic.claude-sonnet-5-20270101 ~$0.03
+  claude-opus-5-5          ~$0.02
+  anthropic.claude-sonnet-5-20270101 ~$0.02
   claude-mystery-9         ~$0.002
 
 scanned          1 transcripts (1 re-read), 4 usage blocks, 1 duplicates skipped

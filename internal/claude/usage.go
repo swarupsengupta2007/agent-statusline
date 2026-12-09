@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	cacheVersion = 2
+	cacheVersion = 3
 	// Last rate_limits block Claude Code put on the statusline stdin, kept per
 	// profile by the statusline. It anchors the seven_day window with no
 	// credentials and no network call on the hot path.
@@ -64,21 +64,39 @@ func periodTTL() float64 {
 // Pricing
 // ---------------------------------------------------------------------------
 
-// Public API prices per 1M tokens. Subscription plans are NOT billed this way:
-// every derived figure is an estimate.
-var apiPrices = map[string][2]float64{
-	"claude-fable-5":    {10.00, 50.00},
-	"claude-mythos-5":   {10.00, 50.00},
-	"claude-opus-5":     {5.00, 25.00},
-	"claude-opus-4-8":   {5.00, 25.00},
-	"claude-opus-4-7":   {5.00, 25.00},
-	"claude-opus-4-6":   {5.00, 25.00},
-	"claude-sonnet-5":   {3.00, 15.00},
-	"claude-sonnet-4-6": {3.00, 15.00},
-	"claude-haiku-4-5":  {1.00, 5.00},
+type modelPrice struct {
+	in        float64
+	out       float64
+	cacheRead float64 // 0 uses in * cacheReadMult
 }
 
-// Longest key first so claude-opus-4-6 wins over any shorter prefix.
+func (p modelPrice) cacheReadRate() float64 {
+	if p.cacheRead > 0 {
+		return p.cacheRead
+	}
+	return p.in * cacheReadMult
+}
+
+// Public API prices per 1M tokens (Anthropic first-party rates as of Oct 2026).
+// Subscription plans are NOT billed this way: every derived figure is an estimate.
+var apiPrices = map[string]modelPrice{
+	"claude-fable-5-1":  {in: 10.00, out: 50.00, cacheRead: 0.25},
+	"claude-mythos-5-1": {in: 10.00, out: 50.00, cacheRead: 0.25},
+	"claude-fable-5":    {in: 10.00, out: 50.00},
+	"claude-mythos-5":   {in: 10.00, out: 50.00},
+	"claude-opus-5-5":   {in: 4.00, out: 20.00, cacheRead: 0.20},
+	"claude-opus-5":     {in: 5.00, out: 25.00},
+	"claude-opus-4-8":   {in: 5.00, out: 25.00},
+	"claude-opus-4-7":   {in: 5.00, out: 25.00},
+	"claude-opus-4-6":   {in: 5.00, out: 25.00},
+	"claude-sonnet-5-5": {in: 2.00, out: 10.00, cacheRead: 0.20},
+	"claude-sonnet-5":   {in: 2.00, out: 10.00},
+	"claude-sonnet-4-6": {in: 3.00, out: 15.00},
+	"claude-haiku-5-5":  {in: 0.10, out: 0.50},
+	"claude-haiku-4-5":  {in: 1.00, out: 5.00},
+}
+
+// Longest key first so claude-opus-5-5 wins over claude-opus-5.
 var apiPriceKeys = func() []string {
 	keys := make([]string, 0, len(apiPrices))
 	for k := range apiPrices {
@@ -93,14 +111,7 @@ var apiPriceKeys = func() []string {
 	return keys
 }()
 
-// Promotional rates that expire: Sonnet 5 launch pricing, through 2026-08-31.
-var introPrices = map[string]struct {
-	in, out, until float64
-}{
-	"claude-sonnet-5": {2.00, 10.00, float64(time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC).Unix())},
-}
-
-func priceForModel(model string, when float64) (in, out float64, known bool) {
+func priceForModel(model string, _ float64) (modelPrice, bool) {
 	slug := strings.ToLower(strings.TrimSpace(model))
 	if i := strings.LastIndexByte(slug, '/'); i >= 0 {
 		slug = slug[i+1:]
@@ -120,13 +131,9 @@ func priceForModel(model string, when float64) (in, out float64, known bool) {
 		}
 	}
 	if key == "" {
-		return defaultPriceIn, defaultPriceOut, false
+		return modelPrice{in: defaultPriceIn, out: defaultPriceOut}, false
 	}
-	if intro, ok := introPrices[key]; ok && when < intro.until {
-		return intro.in, intro.out, true
-	}
-	p := apiPrices[key]
-	return p[0], p[1], true
+	return apiPrices[key], true
 }
 
 func nonneg(v any) int64 {
@@ -139,7 +146,7 @@ func nonneg(v any) int64 {
 // input + cache_creation + cache_read. Cache writes are split 5m/1h when the
 // transcript records the breakdown, because the multipliers differ.
 func estimateEntryUSD(usage map[string]any, model string, when float64) (float64, int64, bool) {
-	pIn, pOut, known := priceForModel(model, when)
+	p, known := priceForModel(model, when)
 	uncached := nonneg(usage["input_tokens"])
 	cacheRead := nonneg(usage["cache_read_input_tokens"])
 	out := nonneg(usage["output_tokens"])
@@ -148,15 +155,16 @@ func estimateEntryUSD(usage map[string]any, model string, when float64) (float64
 	if created, ok := usage["cache_creation"].(map[string]any); ok {
 		w5 = nonneg(created["ephemeral_5m_input_tokens"])
 		w1h = nonneg(created["ephemeral_1h_input_tokens"])
-	} else {
-		// No breakdown recorded: assume the 5-minute default TTL.
-		w5 = nonneg(usage["cache_creation_input_tokens"])
 	}
-	usd := (float64(uncached)*pIn +
-		float64(cacheRead)*pIn*cacheReadMult +
-		float64(w5)*pIn*cacheWrite5mMul +
-		float64(w1h)*pIn*cacheWrite1hMul +
-		float64(out)*pOut) / 1_000_000.0
+	if rest := nonneg(usage["cache_creation_input_tokens"]) - w5 - w1h; rest > 0 {
+		// Unattributed writes default to the 5-minute TTL.
+		w5 += rest
+	}
+	usd := (float64(uncached)*p.in +
+		float64(cacheRead)*p.cacheReadRate() +
+		float64(w5)*p.in*cacheWrite5mMul +
+		float64(w1h)*p.in*cacheWrite1hMul +
+		float64(out)*p.out) / 1_000_000.0
 	return usd, uncached + cacheRead + w5 + w1h + out, known
 }
 

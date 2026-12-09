@@ -3,12 +3,12 @@
  "billing": "subscription",
  "home": "{{ROOT}}/home/.claude",
  "modelCostUsd": {
-  "anthropic.claude-sonnet-5-20270101": 0.0285,
+  "anthropic.claude-sonnet-5-20270101": 0.019,
   "claude-haiku-4-5": 0.11,
   "claude-mystery-9": 0.0015,
-  "claude-opus-5-5": 0.030125
+  "claude-opus-5-5": 0.0201
  },
- "monthlyCostUsd": 0.058625,
+ "monthlyCostUsd": 0.0391,
  "monthlyTokens": 28000,
  "monthlyTurns": 2,
  "scanned": {
@@ -23,7 +23,7 @@
  ],
  "utilizationAgeS": null,
  "utilizationSource": "none",
- "weeklyCostUsd": 0.058625,
+ "weeklyCostUsd": 0.0391,
  "weeklyTokens": 28000,
  "weeklyTurns": 2,
  "weeklyUtilizationPct": null,

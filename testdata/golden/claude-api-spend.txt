@@ -1,4 +1,4 @@
 [1m[36m[Sonnet][0m [33mAPI[0m[2m │ [0m[33mhome[0m[2m │ [0m[2mAn AI title[0m[2m │ [0m[36mplan[0m
-[2mContext[0m [38;5;240m██████████[0m [32m0%[0m[2m │ [0m[2mCost[0m [35m~$0.06 wk · ~$0.06 mo[0m
+[2mContext[0m [38;5;240m██████████[0m [32m0%[0m[2m │ [0m[2mCost[0m [35m~$0.04 wk · ~$0.04 mo[0m
 [2mSpend[0m [33m███████[0m[33m[48;5;240m▌[0m[38;5;240m██[0m [33m$15/$20 month[0m[2m · resets 2d9h[0m
 [exit 0]

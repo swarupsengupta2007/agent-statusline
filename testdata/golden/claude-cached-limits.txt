@@ -1,4 +1,4 @@
 [1m[36m[Claude][0m[2m │ [0m[33mhome[0m[2m │ [0m[2mAn AI title[0m[2m │ [0m[36mplan[0m
-[2mContext[0m [31m█████████[0m[31m[48;5;240m▌[0m [31m95% (95/100)[0m[2m │ [0m[2mCost[0m [35m~$0.06 wk · ~$0.06 mo[0m[2m │ [0m[2mCache[0m [33mcold (ttl_expired)[0m
+[2mContext[0m [31m█████████[0m[31m[48;5;240m▌[0m [31m95% (95/100)[0m[2m │ [0m[2mCost[0m [35m~$0.04 wk · ~$0.04 mo[0m[2m │ [0m[2mCache[0m [33mcold (ttl_expired)[0m
 [2mQuota[0m [2m5h[0m [31m█[0m[38;5;240m█████████[0m [31m10% rem[0m[2m · resets 15m[0m[2m │ [0m[2mWeekly[0m [32m████████[0m[32m[48;5;240m▊[0m[38;5;240m█[0m [32m88% rem[0m[2m · resets 2d2h[0m [2m(cached)[0m
 [exit 0]

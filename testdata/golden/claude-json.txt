@@ -4,9 +4,9 @@
  "home": "{{ROOT}}/home/.claude",
  "now": 1793793600,
  "period": {
-  "monthlyCostUsd": 0.058625,
+  "monthlyCostUsd": 0.0391,
   "weekSource": "api_reset",
-  "weeklyCostUsd": 0.058625
+  "weeklyCostUsd": 0.0391
  },
  "rateLimits": {
   "five_hour": {

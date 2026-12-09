@@ -5,17 +5,17 @@ seven_day window
   bounds         2026-10-30 19:30 IST  →  2026-11-06 19:30 IST
   anchor         api_reset (from rate_limits_cache)
   API says       12% used  [rate_limits_cache, 500s old]
-  local est      ~$0.06  28.0k tok  2 turns
-  implied 100%   ~$0.48  (what a full week's quota is worth at API rates)
+  local est      ~$0.04  28.0k tok  2 turns
+  implied 100%   ~$0.32  (what a full week's quota is worth at API rates)
 
 calendar month
   bounds         2026-11-01 00:00 IST  →  2026-12-01 00:00 IST
-  local est      ~$0.06  28.0k tok  2 turns
+  local est      ~$0.04  28.0k tok  2 turns
 
 all-time by model (retained transcripts only)
   claude-haiku-4-5         ~$0.11
-  claude-opus-5-5          ~$0.03
-  anthropic.claude-sonnet-5-20270101 ~$0.03
+  claude-opus-5-5          ~$0.02
+  anthropic.claude-sonnet-5-20270101 ~$0.02
   claude-mystery-9         ~$0.002
 
 scanned          1 transcripts (1 re-read), 4 usage blocks, 1 duplicates skipped
